@@ -2,7 +2,7 @@
 
 job-config =::
   with-dnf =:: &with-dnf |
-    dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk
+    dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk which
 
   fedora:
     env:
@@ -30,7 +30,6 @@ job-config =::
     env:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     init: |
-      yes | unminimize
       apt-get update -y
       apt-get install -y zsh perl curl build-essential man-db
   
@@ -38,8 +37,9 @@ job-config =::
     env:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     init: |
-      zypper install -y -t pattern devel_basis
-      zypper install -y zsh perl awk
+      zypper --non-interactive refresh --force
+      zypper --non-interactive install -t pattern devel_basis
+      zypper --non-interactive install zsh perl awk which
   
   alpine:
     env:
@@ -48,7 +48,37 @@ job-config =::
       apk add zsh perl
 
 e2e-steps =::
-  - uses: actions/checkout@v4
+  - name: print system info
+    shell: bash
+    run: |
+      echo "# env"
+      env
+      echo
+      echo "# uname -m"
+      uname -m
+      echo
+      echo "# which perl"
+      which perl
+      echo
+      echo "# perl -V"
+      perl -V
+      echo
+      echo "# perl -MConfig -V:myarchname"
+      perl -MConfig -V:myarchname
+      echo
+      if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+      then
+          echo "# /usr/bin/perl -V"
+          /usr/bin/perl -V
+          echo
+          echo "# /usr/bin/perl -MConfig -V:myarchname"
+          /usr/bin/perl -MConfig -V:myarchname
+          echo
+      else
+          true
+      fi
+
+  - uses: actions/checkout@v6
   - run: zsh ./test-e2e/run.zsh
 
 defn gen-container-job(config image=nil)::
@@ -68,9 +98,6 @@ defn gen-macos-job(os)::
     PERLBREW_E2E: 1
     PERLBREW_E2E_INSTALL_NOTEST: 1
   steps:
-    - uses: shogo82148/actions-setup-perl@v1.31.3
-      with:
-        perl-version: "5.40"
     - :: e2e-steps
 
 defn gen-cygwin-job()::
@@ -82,7 +109,7 @@ defn gen-cygwin-job()::
       with:
         packages: zsh bash curl make perl gcc-g++ libcrypt-devel perl-Module-Build perl-Module-Pluggable
         add-to-path: true
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: run e2e
       run: |
         cd "$GITHUB_WORKSPACE"
@@ -100,6 +127,10 @@ on:
       - .github/workflows/e2e.yml
       - test-e2e/*.zsh
 
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   debian:: gen-container-job(job-config.debian, 'debian:latest')
   ubuntu:: gen-container-job(job-config.ubuntu, 'ubuntu:latest')
@@ -107,6 +138,7 @@ jobs:
   almalinux:: gen-container-job(job-config.almalinux 'almalinux:latest')
   rockylinux:: gen-container-job(job-config.rockylinux 'docker.io/rockylinux/rockylinux:latest')
   opensuse:: gen-container-job(job-config.opensuse 'opensuse/tumbleweed:latest')
-  macos-latest:: gen-macos-job("macos-latest")
-  macos-13:: gen-macos-job("macos-13")
+  macos-15:: gen-macos-job("macos-15")
+  macos-26:: gen-macos-job("macos-26")
+  macos-26-intel:: gen-macos-job("macos-26-intel")
   cygwin:: gen-cygwin-job()

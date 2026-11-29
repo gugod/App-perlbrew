@@ -8,6 +8,9 @@ name: E2E
     - perlbrew
     - .github/workflows/e2e.yml
     - test-e2e/*.zsh
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   debian:
     runs-on: ubuntu-latest
@@ -20,7 +23,36 @@ jobs:
     - run: |
         apt-get update -y
         apt-get install -y zsh perl curl build-essential
-    - uses: actions/checkout@v4
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   ubuntu:
     runs-on: ubuntu-latest
@@ -31,10 +63,38 @@ jobs:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
     - run: |
-        yes | unminimize
         apt-get update -y
         apt-get install -y zsh perl curl build-essential man-db
-    - uses: actions/checkout@v4
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   fedora:
     runs-on: ubuntu-latest
@@ -45,8 +105,37 @@ jobs:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
     - run: |
-        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk
-    - uses: actions/checkout@v4
+        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk which
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   almalinux:
     runs-on: ubuntu-latest
@@ -57,8 +146,37 @@ jobs:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
     - run: |
-        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk
-    - uses: actions/checkout@v4
+        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk which
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   rockylinux:
     runs-on: ubuntu-latest
@@ -69,8 +187,37 @@ jobs:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
     - run: |
-        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk
-    - uses: actions/checkout@v4
+        dnf install -y zsh perl make automake gcc gcc-c++ kernel-devel gawk which
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   opensuse:
     runs-on: ubuntu-latest
@@ -81,31 +228,150 @@ jobs:
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
     - run: |
-        zypper install -y -t pattern devel_basis
-        zypper install -y zsh perl awk
-    - uses: actions/checkout@v4
+        zypper --non-interactive refresh --force
+        zypper --non-interactive install -t pattern devel_basis
+        zypper --non-interactive install zsh perl awk which
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
-  macos-latest:
-    runs-on: macos-latest
+  macos-15:
+    runs-on: macos-15
     env:
       PERLBREW_E2E: 1
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
-    - uses: shogo82148/actions-setup-perl@v1.31.3
-      with:
-        perl-version: '5.40'
-    - uses: actions/checkout@v4
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
-  macos-13:
-    runs-on: macos-13
+  macos-26:
+    runs-on: macos-26
     env:
       PERLBREW_E2E: 1
       PERLBREW_E2E_INSTALL_NOTEST: 1
     steps:
-    - uses: shogo82148/actions-setup-perl@v1.31.3
-      with:
-        perl-version: '5.40'
-    - uses: actions/checkout@v4
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
+    - run: zsh ./test-e2e/run.zsh
+  macos-26-intel:
+    runs-on: macos-26-intel
+    env:
+      PERLBREW_E2E: 1
+      PERLBREW_E2E_INSTALL_NOTEST: 1
+    steps:
+    - name: print system info
+      shell: bash
+      run: |
+        echo "# env"
+        env
+        echo
+        echo "# uname -m"
+        uname -m
+        echo
+        echo "# which perl"
+        which perl
+        echo
+        echo "# perl -V"
+        perl -V
+        echo
+        echo "# perl -MConfig -V:myarchname"
+        perl -MConfig -V:myarchname
+        echo
+        if [[ (-x /usr/bin/perl) && ("$(which perl)" != "/usr/bin/perl") ]]
+        then
+            echo "# /usr/bin/perl -V"
+            /usr/bin/perl -V
+            echo
+            echo "# /usr/bin/perl -MConfig -V:myarchname"
+            /usr/bin/perl -MConfig -V:myarchname
+            echo
+        else
+            true
+        fi
+    - uses: actions/checkout@v6
     - run: zsh ./test-e2e/run.zsh
   cygwin:
     runs-on: windows-latest
@@ -116,7 +382,7 @@ jobs:
       with:
         packages: zsh bash curl make perl gcc-g++ libcrypt-devel perl-Module-Build perl-Module-Pluggable
         add-to-path: true
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: run e2e
       run: |
         cd "$GITHUB_WORKSPACE"

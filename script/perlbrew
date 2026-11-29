@@ -32,6 +32,7 @@ Commands:
     list           List perl installations
     use            Use the specified perl in current shell
     off            Turn off perlbrew in current shell
+    on             Turn on the installation in place when 'off' was run
     switch         Permanently use the specified perl as default
     switch-off     Permanently turn off perlbrew (revert to system perl)
     exec           Execute programs with specified perl environments.
@@ -170,7 +171,7 @@ Usage:
 
 Build and install the wanted perl. The last argument can be a short string designating a specific version which can be known from the output of C<perlbrew available>, a path to a pre-downloaded tarball, a path to a git-checkout of perl5 repo, or a URL to a tarball.
 
-The format of <perl-release> looks like:
+Supported <perl-release> format include:
 
 =over 4
 
@@ -188,7 +189,7 @@ The format of <perl-release> looks like:
 
 =back
 
-Version numbers usually look like "5.x.xx", or "perl-5.xx.x-RCx" for
+Version numbers typically follows the "5.xx.xx" format, or "perl-5.xx.xx-RCxx" for
 release candidates.
 
 Version "stable" is a special token that means whatever the latest
@@ -203,8 +204,8 @@ regardless of mirror settings:
 The specified perl is downloaded from the official CPAN website or from the
 mirror site configured before.
 
-Version number alone without the "perl-" prefix means the official
-release provided by perl5 porters.
+Specifying a version number without the 'perl-' prefix refers to the
+official release provided by perl5 porters.
 
 Options for C<install> command:
 
@@ -350,10 +351,25 @@ To get a list of all perls ever released, inculding development and RC versions,
 
 =head1 COMMAND: OFF
 
-Usage: perlbrew off
+Usage: perlbrew off [-s [-f]]
 
 Temporarily disable perlbrew in the current shell. Effectively re-enables the
 default system Perl, whatever that is.
+
+If you use the '-s' option, then the current installation that you are turning
+off is saved in the environment variable PERLBREW_PERL_LAST, making it
+available for the C<on> command. If PERLBREW_PERL_LAST is already set, it is
+not overridden unless you also use the '-f' option.
+
+This command works only if you add the statement of `source $PERLBREW_ROOT/etc/bashrc`
+in your shell initialization (bashrc / zshrc).
+
+=head1 COMMAND: ON
+
+Usage: perlbrew on
+
+Runs C<perlbrew use $PERLBREW_PERL_LAST>. You must have run C<perlbrew off -s>
+to set PERLBREW_PERL_LAST.
 
 This command works only if you add the statement of `source $PERLBREW_ROOT/etc/bashrc`
 in your shell initialization (bashrc / zshrc).

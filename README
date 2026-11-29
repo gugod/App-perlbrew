@@ -31,9 +31,10 @@ SYNOPSIS
         # Turn it off and go back to the system perl.
         perlbrew off
     
-        # Turn it back on with 'switch', or 'use'
+        # Turn it back on with 'switch', 'use', or 'on'
         perlbrew switch perl-5.32.1
         perlbrew use perl-5.32.1
+        perlbrew on
     
         # Exec something with all perlbrew-ed perls
         perlbrew exec -- perl -E 'say $]'
@@ -113,7 +114,7 @@ INSTALLATION
 
     You should always use system cpan (like /usr/bin/cpan) to install
     App::perlbrew because it will be installed under a system PATH like
-    /usr/bin, which is not affected by perlbrew switch or use command.
+    /usr/bin, which is not affected by perlbrew switch, use or on command.
 
     The self-upgrade command will not upgrade the perlbrew installed by
     cpan command, but it is also easy to upgrade perlbrew by running cpan
@@ -137,7 +138,7 @@ AUTHOR
 
 COPYRIGHT
 
-    Copyright (c) 2023 Kang-min Liu <gugod@gugod.org>.
+    Copyright (c) 2026 Kang-min Liu <gugod@gugod.org>.
 
 LICENCE
 

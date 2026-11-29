@@ -10,6 +10,7 @@ our @EXPORT_OK = qw(
     looks_like_url_of_skaji_relocatable_perl
     looks_like_sys_would_be_compatible_with_skaji_relocatable_perl
     make_skaji_relocatable_perl_url
+    prompt
 );
 
 sub uniq {
@@ -140,15 +141,62 @@ sub looks_like_sys_would_be_compatible_with_skaji_relocatable_perl {
 
 sub make_skaji_relocatable_perl_url {
     my ($str, $sys) = @_;
+    # The downloadable distributions can be explored at the page of Release:
+    # https://github.com/skaji/relocatable-perl/releases
+
     if ($str =~ m/\Askaji-relocatable-perl-(5\.[0-9][0-9]\.[0-9][0-9]?.[0-9])\z/) {
         my $version = $1;
-        my $os = $sys->os;
-        my $arch = $sys->arch;
-        $arch = "amd64" if $arch eq 'x86_64' || $arch eq 'i386';
+
+        # Eath of these 2 on-URL terms has 2 variants.
+        #
+        #   OS is either 'darwin' or 'linux'
+        #   Arch is either 'arm64' or 'amd64'
+        #
+        # In here we map all our detected value to those 4 values.  If
+        # we encounter anything we do not recognize, then we return
+        # undef, meaning that there are no corresponding distribution
+        # of skaji-relocatable-perl for this system.
+
+        my $os = {
+            'darwin' => 'darwin',
+            'linux' => 'linux',
+            'cygwin' => undef,
+        }->{$sys->os};
+
+        my $arch = {
+            'i386' => 'amd64',
+            'x86_64' => 'amd64',
+            'arm64' => 'arm64',
+        }->{$sys->arch};
+
+        return undef unless defined($os) && defined($arch);
 
         return "https://github.com/skaji/relocatable-perl/releases/download/$version/perl-$os-$arch.tar.gz";
     }
     return undef;
+}
+
+sub prompt {
+    my ($message, $default) = @_;
+
+    print $message;
+
+    # perlbrew has been using ExtUtils::MakeMaker::prompt()
+    # and it makes sense to keep the support of PERL_MM_USE_DEFAULT for a few more versions.
+    if ($ENV{PERL_MM_USE_DEFAULT}) {
+        return $default;
+    }
+
+    my $ans = <STDIN>;
+
+    if (defined($ans)) {
+        $ans =~ s{\015?\012$}{};
+    }
+
+    $ans = $default
+        if (!defined($ans) || ($ans eq ''));
+
+    return $ans;
 }
 
 1;
