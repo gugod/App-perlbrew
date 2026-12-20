@@ -3310,7 +3310,7 @@ function perlbrew
             echo "perlbrew is turned off."
 
         case on
-            if test -z "$PERLBREW_PERL_LAST
+            if test -z "$PERLBREW_PERL_LAST"
                 echo "Sorry, PERLBREW_PERL_LAST is not set, cannot turn on last perlbrew installation you were using."
                 false
             else
@@ -3320,9 +3320,7 @@ function perlbrew
                     echo "perlbrew $PERLBREW_PERL_LAST is restored."
                     set -e PERLBREW_PERL_LAST
                 end
-            fi
-            ;;
-
+            end
 
         case switch-off
             __perlbrew_deactivate
