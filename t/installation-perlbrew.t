@@ -6,6 +6,7 @@ use lib $FindBin::Bin;
 use App::perlbrew;
 require 'test2_helpers.pl';
 
+use File::Which qw( which );
 use Capture::Tiny qw( capture_stdout );
 
 note "PERLBREW_ROOT set to $ENV{PERLBREW_ROOT}";
@@ -56,6 +57,10 @@ subtest "Works with fish", sub {
     };
     like($out, qr|    set -x PERLBREW_HOME \S+|);
     like($out, qr|    . \S+/etc/perlbrew.fish|);
+    if (my $fish = which("fish")) {
+        my $script = file($ENV{PERLBREW_ROOT}, "etc", "perlbrew.fish");
+        is system($fish, "-n", "$script"), 0, "fish can parse the installed script";
+    }
 };
 
 subtest "Works with zsh", sub {
