@@ -44,4 +44,14 @@ subtest "`perlbrew help install` should show the options for install command" =>
     like $out, qr/--notest/si;
 };
 
+subtest "command help flags show the same usage as the help command" => sub {
+    for my $command (qw(list version list-modules exec compgen)) {
+        my $usage = `$perl -Ilib $bin_perlbrew help $command`;
+        like $usage, qr/^Usage: perlbrew \Q$command\E\b/m, "usage for $command";
+        for my $flag (qw(-h --help)) {
+            is scalar `$perl -Ilib $bin_perlbrew $command $flag`, $usage, "$command $flag";
+        }
+    }
+};
+
 done_testing;

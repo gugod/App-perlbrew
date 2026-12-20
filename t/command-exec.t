@@ -417,4 +417,19 @@ describe "maximum perl version" => sub {
     };
 };
 
+subtest "exec passes the child program its own help flag" => sub {
+    mocked(
+        App::perlbrew->new(qw(exec --with perl-5.12.3 perl --help)),
+        sub {
+            my ($mock, $app) = @_;
+            $mock->expects("do_system_with_exit_code")->exactly(1)->returns(sub {
+                my ($self, @args) = @_;
+                is \@args, [qw(perl --help)];
+                return 0;
+            });
+            $app->run;
+        }
+    );
+};
+
 done_testing;

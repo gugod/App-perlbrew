@@ -456,6 +456,11 @@ sub run_command {
         @args = ( 0, 2 ) unless @args;
     }
 
+    # exec parses its own options so a child can receive --help.
+    if ( $self->{help} && $x ne 'help' && $x ne 'exec' ) {
+        return $self->run_command_help($x);
+    }
+
     my $s = $self->can("run_command_$x");
     unless ($s) {
         $x =~ y/-/_/;
@@ -2362,6 +2367,8 @@ sub run_command_exec {
     shift @ARGV;    # "exec"
     $self->parse_cmdline( \%opts, @command_options );
 
+    return $self->run_command_help('exec') if $opts{help};
+
     my @exec_with;
     if ( $opts{with} ) {
         my %installed = map { $_->{name} => $_ } map { ( $_, @{ $_->{libs} } ) } $self->installed_perls;
@@ -3041,6 +3048,11 @@ perlbrew () {
         short_option=""
     fi
 
+    if [[ $short_option == -h || $short_option == --help || "${2:-}" == -h || "${2:-}" == --help ]]; then
+        command perlbrew ${short_option:+"$short_option"} "$@"
+        return $?
+    fi
+
     case $1 in
         (use)
             if [[ -z "$2" ]] ; then
@@ -3243,6 +3255,11 @@ function perlbrew
     and echo "       or: perlbrew help"
     and return 1
 
+    if contains -- "$argv[2]" -h --help
+        command perlbrew $argv
+        return $status
+    end
+
     switch $argv[1]
         case use
             if test ( count $argv ) -eq 1
@@ -3402,6 +3419,11 @@ if ( "$1" =~ -* ) then
     shift
 else
     set perlbrew_short_option=""
+endif
+
+if ( "$perlbrew_short_option" == "-h" || "$perlbrew_short_option" == "--help" || "$2" == "-h" || "$2" == "--help" ) then
+    \perlbrew $perlbrew_short_option:q $argv:q
+    exit $status
 endif
 
 switch ( "$1" )
