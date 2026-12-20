@@ -5,6 +5,7 @@ use Test2::Plugin::IOEvents;
 use FindBin;
 use lib $FindBin::Bin;
 use App::perlbrew;
+use PerlbrewTestHelpers qw(stdout_is write_file);
 require 'test2_helpers.pl';
 
 mock_perlbrew_install("perl-5.12.3");
@@ -44,6 +45,24 @@ subtest "Current perl can be decided from object attribute, which overrides env 
         my $app = App::perlbrew->new;
         $app->{current_perl} = $v;
         is $app->current_perl, $v;
+    }
+};
+
+subtest "switch reports the saved environment independently of use" => sub {
+    local $ENV{PERLBREW_PERL} = 'perl-5.14.2';
+    local $ENV{PERLBREW_LIB} = 'temporary';
+    my $init = App::perlbrew->new->home->child("init");
+
+    stdout_is { App::perlbrew->new("switch")->run } "Currently switched off\n";
+
+    for my $shell (qw(/bin/bash /bin/csh)) {
+        local $ENV{SHELL} = $shell;
+        write_file($init, App::perlbrew->new->shell_env({
+            PERLBREW_PERL => 'perl-5.12.3',
+            PERLBREW_LIB  => 'saved',
+        }));
+        stdout_is { App::perlbrew->new("switch")->run } "Currently switched to perl-5.12.3\@saved\n", $shell;
+        stdout_is { App::perlbrew->new("use")->run } "Currently using perl-5.14.2\@temporary\n", $shell;
     }
 };
 
