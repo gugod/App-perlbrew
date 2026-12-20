@@ -2123,7 +2123,17 @@ sub run_command_switch {
     my ( $self, $dist, $alias ) = @_;
 
     unless ($dist) {
-        my $current = $self->current_env;
+        my $init = $self->home->child("init");
+        my %saved;
+        if ( -f $init ) {
+            open my $fh, '<', $init or die "Cannot open $init: $!\n";
+            while (<$fh>) {
+                $saved{$1} = $2 if /^(?:export|setenv) PERLBREW_(PERL|LIB)[= ]"([^"]*)"$/;
+            }
+        }
+
+        my $current = $saved{PERL};
+        $current .= '@' . $saved{LIB} if $current && $saved{LIB};
         printf "Currently switched %s\n", ( $current ? "to $current" : 'off' );
         return;
     }

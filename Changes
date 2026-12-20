@@ -1,3 +1,5 @@
+	- Report the saved perl and library in `perlbrew switch` even after a temporary `perlbrew use`. GitHub issue #889.
+
 1.03
 	- Released at 2026-11-29T15:09:42+0900
 	- Thanks to our contributors: Matthew Persico, Stevan Little, darrenf-adz
