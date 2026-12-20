@@ -339,6 +339,13 @@ If there are libs associated to some perl installations, they will be included
 as part of the name. The output items in this list can be the argument in
 various other commands.
 
+=head1 COMMAND: COMPGEN
+
+Usage: perlbrew compgen <word-index> <words...>
+
+Print completion candidates for the word at the given zero-based index.
+The first word is C<perlbrew>.
+
 =head1 COMMAND: AVAILABLE
 
 Usage: perlbrew available [--all]
@@ -507,6 +514,8 @@ Install the C<cpanm> standalone executable in C<$PERLBREW_ROOT/bin>.
 
 For more rationale about the existence of this command, read
 <https://perlbrew.pl/Perlbrew-and-Friends.html>
+
+=head1 COMMAND: INSTALL-CPM
 
 Usage: perlbrew install-cpm
 
